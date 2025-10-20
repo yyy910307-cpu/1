@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>詩在遠方：靈感拉霸機</title>
+    <style>
+        /* CSS 樣式 */
+        body {
+            font-family: '微軟正黑體', 'Microsoft JhengHei', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e6e6fa 100%);
+            color: #333;
+            text-align: center;
+        }
+
+        h1 {
+            color: #4a4a8f;
+            font-size: 2.5em;
+            margin-bottom: 0.5em;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            color: #6a5acd;
+            font-size: 1.2em;
+            margin-bottom: 2em;
+        }
+
+        .slot-container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 90%;
+        }
+
+        .slot {
+            width: 180px;
+            height: 100px;
+            border: 4px solid #8a2be2; /* 藍紫色邊框 */
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: #fff;
+            position: relative;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .slot-title {
+            font-size: 1em;
+            color: #5d3f9e;
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 5px 10px;
+            background: #fff;
+            border-radius: 5px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .slot-inner {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            transition: transform 0.1s ease-out; /* 僅用於視覺定位，非滾動動畫 */
+            text-align: center;
+            font-size: 1.5em;
+            color: #333;
+            font-weight: bold;
+            padding: 5px;
+        }
+
+        .slot-word {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        #spinButton {
+            margin-top: 30px;
+            padding: 15px 30px;
+            font-size: 1.5em;
+            color: #fff;
+            background-color: #8a2be2; /* 藍紫色按鈕 */
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s;
+            box-shadow: 0 4px 10px rgba(138, 43, 226, 0.3);
+        }
+
+        #spinButton:hover {
+            background-color: #6a5acd;
+        }
+
+        #spinButton:active {
+            transform: scale(0.98);
+        }
+
+        .result-text {
+            margin-top: 30px;
+            font-size: 1.6em;
+            color: #4a4a8f;
+            min-height: 50px;
+        }
+
+        /* 滾動動畫 */
+        @keyframes spinning {
+            from { transform: translateY(0); }
+            to { transform: translateY(-3000px); } /* 足夠大的距離保證多次循環 */
+        }
+        
+        .slot.spinning .slot-word {
+            animation: spinning 1s linear infinite; /* 無限循環，創造高速滾動感 */
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>詩在遠方：靈感拉霸機</h1>
+    <div class="subtitle">拉出屬於你的詩意組合</div>
+
+    <div class="slot-container">
+        <div class="slot" id="slot1">
+            <div class="slot-title">動詞 (登高望遠)</div>
+            <div class="slot-inner">
+                <div class="slot-word">點擊開始</div>
+            </div>
+        </div>
+        
+        <div class="slot" id="slot2">
+            <div class="slot-title">形容詞 (優美華麗)</div>
+            <div class="slot-inner">
+                <div class="slot-word">點擊開始</div>
+            </div>
+        </div>
+        
+        <div class="slot" id="slot3">
+            <div class="slot-title">五感摹寫 (詩意短句)</div>
+            <div class="slot-inner">
+                <div class="slot-word">點擊開始</div>
+            </div>
+        </div>
+    </div>
+
+    <button id="spinButton">抽！詩在遠方</button>
+
+    <div class="result-text" id="resultText"></div>
+
+    <script>
+        // JavaScript 程式碼
+        const spinButton = document.getElementById('spinButton');
+        const resultText = document.getElementById('resultText');
+        
+        // --- 詞彙庫：將您提供的詞彙放入陣列中 ---
+
+        const wordLists = [
+            // 第一格：動詞 (30個)
+            ["攀登", "眺望", "俯瞰", "漫步", "徜徉", "縱覽", "涉足", "穿梭", "領略", "踏尋", 
+             "流連", "盤桓", "汲取", "醞釀", "迴盪", "瀰漫", "籠罩", "暈染", "蜿蜒", "洗滌", 
+             "浸潤", "凝視", "聆聽", "感知", "騰越", "隱匿", "昇華", "舒展", "沉醉", "詠歎"],
+            
+            // 第二格：形容詞 (30個)
+            ["空靈", "縹緲", "絢爛", "澄澈", "瑰麗", "斑斕", "溫潤", "曠遠", "蒼茫", "雋永", 
+             "豐饒", "凜冽", "靜謐", "盎然", "蕭瑟", "綽約", "晶瑩", "玄奧", "朦朧", "旖旎", 
+             "嫺雅", "澹泊", "蒼勁", "浩瀚", "磅礴", "恬淡", "蒼翠", "馥郁", "清冽", "蒼涼"],
+            
+            // 第三格：五感摹寫 (36個)
+            ["流光溢彩", "黛色橫陳", "金縷織霞", "琉璃萬頃", "瓊枝玉樹", "煙波浩渺", 
+             "銀鈴脆響", "天籟靜寂", "濤聲如鼓", "空山鳥語", "泠泠作響", "松風拂耳", 
+             "花氣襲人", "草木清芬", "幽蘭暗香", "沉水凝香", "煙火氣暖", "泥土濕馨", 
+             "甘甜如醴", "清茶淡雅", "醇厚綿長", "瓊漿玉液", "酸澀回甘", "齒頰留芳", 
+             "冰肌玉骨", "溫暖熨貼", "寒意砭骨", "絲滑如綢", "露重衣濕", "細沙輕拂", 
+             "心馳神往", "物我兩忘", "靈臺清明", "豁然開朗", "詩意棲居", "澄心靜慮"]
+        ];
+
+        // --- 核心拉霸邏輯 ---
+
+        let isSpinning = false;
+
+        function getRandomWord(index) {
+            const list = wordLists[index];
+            const randomIndex = Math.floor(Math.random() * list.length);
+            return list[randomIndex];
+        }
+
+        function spinSlot(slotElement, listIndex, duration) {
+            return new Promise(resolve => {
+                const inner = slotElement.querySelector('.slot-word');
+                slotElement.classList.add('spinning');
+                
+                // 為了視覺效果，先讓它快速滾動一段時間
+                // 實際的文字內容在動畫結束時才確定
+                inner.textContent = wordLists[listIndex][0]; // 讓它先顯示一個字
+
+                // 模擬滾動效果，持續改變文字
+                let interval = setInterval(() => {
+                    inner.textContent = getRandomWord(listIndex);
+                }, 100);
+
+                // 停止動畫
+                setTimeout(() => {
+                    clearInterval(interval);
+                    slotElement.classList.remove('spinning');
+                    const finalWord = getRandomWord(listIndex);
+                    inner.textContent = finalWord;
+                    resolve(finalWord);
+                }, duration);
+            });
+        }
+
+        async function startSpin() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinButton.disabled = true;
+            resultText.textContent = "靈感正在生成中...";
+
+            const slots = [
+                document.getElementById('slot1'),
+                document.getElementById('slot2'),
+                document.getElementById('slot3')
+            ];
+
+            // 啟動三個拉霸機，錯開時間停止以增加戲劇性
+            const results = await Promise.all([
+                spinSlot(slots[0], 0, 2000), // 動詞，停止時間 2.0s
+                spinSlot(slots[1], 1, 3000), // 形容詞，停止時間 3.0s
+                spinSlot(slots[2], 2, 4000)  // 摹寫，停止時間 4.0s
+            ]);
+
+            isSpinning = false;
+            spinButton.disabled = false;
+            
+            // 顯示最終結果
+            const finalResult = `「${results[0]}」地「${results[1]}」著，仿若「${results[2]}」。`;
+            resultText.innerHTML = `
+                <div style="font-size:1.2em; color:#6a5acd; margin-bottom:10px;">你的詩意組合是：</div>
+                <div style="font-size:1.8em; color:#4a4a8f; font-weight:bold;">${finalResult}</div>
+            `;
+        }
+
+        spinButton.addEventListener('click', startSpin);
+
+        // 初始狀態：在三個槽中顯示預設文字
+        document.getElementById('slot1').querySelector('.slot-word').textContent = "漫步";
+        document.getElementById('slot2').querySelector('.slot-word').textContent = "空靈";
+        document.getElementById('slot3').querySelector('.slot-word').textContent = "心馳神往";
+
+    </script>
+</body>
+</html>
